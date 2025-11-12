@@ -161,9 +161,9 @@ class Spark2(Hive):
             "SHIFTRIGHT": binary_from_function(exp.BitwiseRightShift),
             "STRING": _build_as_cast("string"),
             "SLICE": exp.ArraySlice.from_arg_list,
-            "TIMESTAMP": _build_as_cast("timestamp"),
+            "TIMESTAMP": _build_as_cast("timestamptz"),
             "TO_TIMESTAMP": lambda args: (
-                _build_as_cast("timestamp")(args)
+                _build_as_cast("timestamptz")(args)
                 if len(args) == 1
                 else build_formatted_time(exp.StrToTime, "spark")(args)
             ),

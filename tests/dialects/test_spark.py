@@ -349,6 +349,27 @@ TBLPROPERTIES (
         )
 
         self.validate_all(
+            "SELECT TIMESTAMP(col) FROM table LIMIT 1",
+            write={
+                "spark": "SELECT CAST(col AS TIMESTAMP) FROM table LIMIT 1",
+                "postgres": "SELECT CAST(col AS TIMESTAMPTZ) FROM table LIMIT 1",
+            },
+        )
+        self.validate_all(
+            "SELECT CAST(col AS TIMESTAMP) FROM table LIMIT 1",
+            write={
+                "spark": "SELECT CAST(col AS TIMESTAMP) FROM table LIMIT 1",
+                "postgres": "SELECT CAST(col AS TIMESTAMPTZ) FROM table LIMIT 1",
+            },
+        )
+        self.validate_all(
+            "SELECT TO_TIMESTAMP(col) FROM table LIMIT 1",
+            write={
+                "spark": "SELECT CAST(col AS TIMESTAMP) FROM table LIMIT 1",
+                "postgres": "SELECT CAST(col AS TIMESTAMPTZ) FROM table LIMIT 1",
+            },
+        )
+        self.validate_all(
             "SELECT * FROM parquet.`name.parquet`",
             read={
                 "duckdb": "SELECT * FROM READ_PARQUET('name.parquet')",
@@ -546,8 +567,8 @@ TBLPROPERTIES (
         self.validate_all(
             "SELECT TO_TIMESTAMP('2016-12-31 00:12:00')",
             write={
-                "": "SELECT CAST('2016-12-31 00:12:00' AS TIMESTAMP)",
-                "duckdb": "SELECT CAST('2016-12-31 00:12:00' AS TIMESTAMP)",
+                "": "SELECT CAST('2016-12-31 00:12:00' AS TIMESTAMPTZ)",
+                "duckdb": "SELECT CAST('2016-12-31 00:12:00' AS TIMESTAMPTZ)",
                 "spark": "SELECT CAST('2016-12-31 00:12:00' AS TIMESTAMP)",
             },
         )
@@ -653,7 +674,6 @@ TBLPROPERTIES (
             "DOUBLE",
             "FLOAT",
             "INT",
-            "TIMESTAMP",
         ):
             self.validate_all(
                 f"{data_type}(x)",
@@ -662,6 +682,15 @@ TBLPROPERTIES (
                     "spark": f"CAST(x AS {data_type})",
                 },
             )
+
+        # TIMESTAMP is special - it maps to TIMESTAMPTZ in Spark
+        self.validate_all(
+            "TIMESTAMP(x)",
+            write={
+                "": "CAST(x AS TIMESTAMPTZ)",
+                "spark": "CAST(x AS TIMESTAMP)",
+            },
+        )
 
         for ts_suffix in ("NTZ", "LTZ"):
             self.validate_all(
